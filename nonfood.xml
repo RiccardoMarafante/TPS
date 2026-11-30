@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cataloghi>
+    <prodotto>
+        <nome>Smartphone Modello X</nome>
+        <prezzo>299.99</prezzo>
+    </prodotto>
+    <prodotto>
+        <nome>Motociclo 125cc</nome>
+        <prezzo>2500.00</prezzo>
+    </prodotto>
+    <prodotto>
+        <nome>Laptop Portatile</nome>
+        <prezzo>699.00</prezzo>
+    </prodotto>
+</cataloghi>

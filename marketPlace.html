@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>E-Commerce Anni 2000</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 20px; }
+        table.layout { width: 100%; border-collapse: collapse; }
+        td.sidebar { width: 50%; vertical-align: top; background: #ffffff; padding: 15px; border: 1px solid #ccc; }
+        td.basket { width: 50%; vertical-align: top; background: #ffffcc; padding: 15px; border: 1px solid #ccc; }
+        h2 { color: #000066; border-bottom: 2px solid #000066; padding-bottom: 5px; }
+        .prodotto { border-bottom: 1px dashed #999; padding: 8px 0; }
+        button { background-color: #000066; color: white; border: 1px solid #000; cursor: pointer; }
+        input[type="text"] { width: 200px; }
+    </style>
+</head>
+<body onload="caricaDati()">
+
+    <h1>Catalogo Prodotti</h1>
+
+    <table class="layout">
+        <tr>
+            <!-- CATALOGO PRODOTTI -->
+            <td class="sidebar">
+                <h2>Food (da JSON)</h2>
+                <div id="lista-food">Caricamento in corso...</div>
+
+                <h2>Non Food (da XML)</h2>
+                <div id="lista-non-food">Caricamento in corso...</div>
+            </td>
+
+            <!-- CARRELLO E SCONTRINO -->
+            <td class="basket">
+                <h2>Il tuo Carrello (Basket)</h2>
+                <div id="carrello-contenuto">Il carrello è vuoto.</div>
+                <p><b>Totale: </b><span id="totale-prezzo">0.00</span> EUR</p>
+
+                <h2>Dati per lo Scontrino (PDF)</h2>
+                <form id="form-scontrino" onsubmit="generaScontrino(event)">
+                    <p>Nome: <br><input type="text" id="nome" required></p>
+                    <p>Indirizzo: <br><input type="text" id="indirizzo" required></p>
+                    <button type="submit">Genera Scontrino</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+
+    <script>
+        var carrello = [];
+
+        function caricaDati() {
+            // Caricamento FOOD (JSON) con XMLHttpRequest
+            var xhrFood = new XMLHttpRequest();
+            xhrFood.open("GET", "food.json", true);
+            xhrFood.onreadystatechange = function() {
+                if (xhrFood.readyState == 4 && xhrFood.status == 200) {
+                    var datiFood = JSON.parse(xhrFood.responseText);
+                    mostraFood(datiFood);
+                }
+            };
+            xhrFood.send();
+
+            // Caricamento NON FOOD (XML) con XMLHttpRequest
+            var xhrNonFood = new XMLHttpRequest();
+            xhrNonFood.open("GET", "nonfood.xml", true);
+            xhrNonFood.onreadystatechange = function() {
+                if (xhrNonFood.readyState == 4 && xhrNonFood.status == 200) {
+                    var xmlDoc = xhrNonFood.responseXML;
+                    mostraNonFood(xmlDoc);
+                }
+            };
+            xhrNonFood.send();
+        }
+
+        function mostraFood(prodotti) {
+            var html = "";
+            for (var i = 0; i < prodotti.length; i++) {
+                html += "<div class='prodotto'>" +
+                        "<b>" + prodotti[i].nome + "</b> - " + prodotti[i].prezzo + " EUR " +
+                        "<button onclick=\"aggiungiAlCarrello('" + prodotti[i].nome + "', " + prodotti[i].prezzo + ")\">Compra</button>" +
+                        "</div>";
+            }
+            document.getElementById("lista-food").innerHTML = html;
+        }
+
+        function mostraNonFood(xmlDoc) {
+            var prodotti = xmlDoc.getElementsByTagName("prodotto");
+            var html = "";
+            for (var i = 0; i < prodotti.length; i++) {
+                var nome = prodotti[i].getElementsByTagName("nome")[0].childNodes[0].nodeValue;
+                var prezzo = prodotti[i].getElementsByTagName("prezzo")[0].childNodes[0].nodeValue;
+                html += "<div class='prodotto'>" +
+                        "<b>" + nome + "</b> - " + prezzo + " EUR " +
+                        "<button onclick=\"aggiungiAlCarrello('" + nome + "', " + parseFloat(prezzo) + ")\">Compra</button>" +
+                        "</div>";
+            }
+            document.getElementById("lista-non-food").innerHTML = html;
+        }
+
+        function aggiungiAlCarrello(nome, prezzo) {
+            carrello.push({nome: nome, prezzo: prezzo});
+            aggiornaCarrello();
+        }
+
+        function aggiornaCarrello() {
+            var html = "<ul>";
+            var totale = 0;
+            for (var i = 0; i < carrello.length; i++) {
+                html += "<li>" + carrello[i].nome + " - " + carrello[i].prezzo + " EUR</li>";
+                totale += carrello[i].prezzo;
+            }
+            html += "</ul>";
+            if (carrello.length == 0) {
+                html = "Il carrello è vuoto.";
+            }
+            document.getElementById("carrello-contenuto").innerHTML = html;
+            document.getElementById("totale-prezzo").innerText = totale.toFixed(2);
+        }
+
+        function generaScontrino(e) {
+            e.preventDefault();
+            var nome = document.getElementById("nome").value;
+            var indirizzo = document.getElementById("indirizzo").value;
+
+            if (carrello.length == 0) {
+                alert("Il carrello è vuoto!");
+                return;
+            }
+
+            alert("Scontrino generato per: " + nome + "\nIndirizzo: " + indirizzo + "\nTotale prodotti: " + carrello.length);
+        }
+    </script>
+</body>
+</html>

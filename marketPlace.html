@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <title>E-Commerce Base</title>
-    <!-- Inclusione di jsPDF per generare realmente il PDF scontrino -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 20px; }
@@ -23,7 +22,6 @@
 
     <table class="layout">
         <tr>
-            <!-- SEZIONE CATALOGHI -->
             <td class="sidebar">
                 <h2>Food (da JSON)</h2>
                 <div id="lista-food">Caricamento in corso...</div>
@@ -32,7 +30,6 @@
                 <div id="lista-non-food">Caricamento in corso...</div>
             </td>
 
-            <!-- SEZIONE CARRELLO E SCONTRINO -->
             <td class="basket">
                 <h2>Il tuo Carrello</h2>
                 <div id="carrello-contenuto">Il carrello è vuoto.</div>
@@ -52,22 +49,18 @@
         var carrello = [];
 
         function caricaDati() {
-            // 1. Caricamento FOOD (JSON) con XMLHttpRequest classico
             var xhrFood = new XMLHttpRequest();
-            xhrFood.open("GET", "food.json", true);
+            xhrFood.open("GET", "food.json");
             xhrFood.onreadystatechange = function() {
                 if (xhrFood.readyState == 4 && xhrFood.status == 200) {
-                    // Uso eval o approccio semplice basato su stringhe se non vogliamo usare JSON.parse, 
-                    // ma JSON.parse è standard. Manteniamo codice molto lineare.
                     var datiFood = eval("(" + xhrFood.responseText + ")");
                     mostraFood(datiFood);
                 }
             };
             xhrFood.send();
 
-            // 2. Caricamento NON FOOD (XML) con XMLHttpRequest classico
             var xhrNonFood = new XMLHttpRequest();
-            xhrNonFood.open("GET", "nonfood.xml", true);
+            xhrNonFood.open("GET", "nonfood.xml");
             xhrNonFood.onreadystatechange = function() {
                 if (xhrNonFood.readyState == 4 && xhrNonFood.status == 200) {
                     var xmlDoc = xhrNonFood.responseXML;
@@ -132,13 +125,12 @@
                 return;
             }
 
-            // Generazione del file PDF con jsPDF
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
 
             doc.setFont("helvetica", "bold");
             doc.setFontSize(16);
-            doc.text("SCONTRINO FISCALE / RICEVUTA", 20, 20);
+            doc.text("SCONTRINO", 20, 20);
 
             doc.setFont("helvetica", "normal");
             doc.setFontSize(12);
@@ -160,7 +152,6 @@
             doc.setFont("helvetica", "bold");
             doc.text("TOTALE COMPLESSIVO: " + totale.toFixed(2) + " EUR", 20, y + 12);
 
-            // Salvataggio automatico del PDF sul computer dell'utente
             doc.save("scontrino.pdf");
         }
     </script>

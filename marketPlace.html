@@ -89,7 +89,7 @@
                 var prezzo = prodotti[i].getElementsByTagName("prezzo")[0].childNodes[0].nodeValue;
                 html += "<div class='prodotto'>" +
                         "<b>" + nome + "</b> - " + prezzo + " EUR " +
-                        "<button onclick=\"aggiungiAlCarrello('" + nome + "', " + parseFloat(prezzo) + ")\">Compra</button>" +
+                        "<button onclick=\"aggiungiAlCarrello('" + nome + "', " + Number(prezzo) + ")\">Compra</button>" +
                         "</div>";
             }
             document.getElementById("lista-non-food").innerHTML = html;

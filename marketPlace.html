@@ -89,7 +89,7 @@
                 var prezzo = prodotti[i].getElementsByTagName("prezzo")[0].childNodes[0].nodeValue;
                 html += "<div class='prodotto'>" +
                         "<b>" + nome + "</b> - " + prezzo + " EUR " +
-                        "<button onclick=\"aggiungiAlCarrello('" + nome + "', " + Number(prezzo) + ")\">Compra</button>" +
+                        "<button onclick=\"aggiungiAlCarrello('" + nome + "', " + prezzo + ")\">Compra</button>" +
                         "</div>";
             }
             document.getElementById("lista-non-food").innerHTML = html;
@@ -104,7 +104,7 @@
             var html = "<ul>";
             var totale = 0;
             for (var i = 0; i < carrello.length; i++) {
-                html += "<li>" + carrello[i].nome + " - " + carrello[i].prezzo.toFixed(2) + " EUR</li>";
+                html += "<li>" + carrello[i].nome + " - " + carrello[i].prezzo + " EUR</li>";
                 totale += carrello[i].prezzo;
             }
             html += "</ul>";
@@ -143,14 +143,14 @@
             let y = 60;
             let totale = 0;
             for (var i = 0; i < carrello.length; i++) {
-                doc.text("- " + carrello[i].nome + " : " + carrello[i].prezzo.toFixed(2) + " EUR", 20, y);
+                doc.text("- " + carrello[i].nome + " : " + carrello[i].prezzo+ " EUR", 20, y);
                 totale += carrello[i].prezzo;
                 y += 10;
             }
 
             doc.line(20, y + 2, 190, y + 2);
             doc.setFont("helvetica", "bold");
-            doc.text("TOTALE COMPLESSIVO: " + totale.toFixed(2) + " EUR", 20, y + 12);
+            doc.text("TOTALE COMPLESSIVO: " + totale + " EUR", 20, y + 12);
 
             doc.save("scontrino.pdf");
         }
